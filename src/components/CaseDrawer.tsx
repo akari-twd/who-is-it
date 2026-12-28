@@ -92,7 +92,7 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-white shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] border-b border-slate-200 bg-white shrink-0">
           <div>
             <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#181B20]">
               Case Files

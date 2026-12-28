@@ -629,7 +629,7 @@ export default function App() {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#ECEFF3] text-[#1A1D24]">
       {/* Compact Single-Row Header (fits cleanly on 360px phones) */}
-      <header className="sticky top-0 z-30 bg-[#F7F9FC]/95 backdrop-blur-sm border-b-2 border-[#181B20]/12">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#F7F9FC]/95 backdrop-blur-sm border-b-2 border-[#181B20]/12">
         <div className="max-w-[1220px] mx-auto px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2">
           {/* Badge */}
           <div className="flex items-center gap-2 shrink-0">

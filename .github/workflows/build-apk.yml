@@ -106,6 +106,61 @@ jobs:
           npx cap sync android
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           cp .android-keystore/police-chief.keystore android/app/police-chief.keystore
+          MAIN_ACT="$(find android/app/src/main/java -name 'MainActivity.java' | head -n 1)"
+          if [ -n "$MAIN_ACT" ]; then
+            node -e '
+              const fs = require("fs");
+              const file = process.argv[1];
+              const src = fs.readFileSync(file, "utf8");
+              if (!src.includes("setOnApplyWindowInsetsListener")) {
+                const pkgMatch = src.match(/^package\s+[\w.]+;/m);
+                const pkg = pkgMatch ? pkgMatch[0] : "package com.policechief.murdergrid;";
+                const lines = [
+                  pkg,
+                  "",
+                  "import android.graphics.Color;",
+                  "import android.os.Bundle;",
+                  "import android.view.View;",
+                  "import androidx.core.graphics.Insets;",
+                  "import androidx.core.view.ViewCompat;",
+                  "import androidx.core.view.WindowCompat;",
+                  "import androidx.core.view.WindowInsetsCompat;",
+                  "import androidx.core.view.WindowInsetsControllerCompat;",
+                  "import com.getcapacitor.BridgeActivity;",
+                  "",
+                  "public class MainActivity extends BridgeActivity {",
+                  "    @Override",
+                  "    protected void onCreate(Bundle savedInstanceState) {",
+                  "        super.onCreate(savedInstanceState);",
+                  "        getWindow().setStatusBarColor(Color.parseColor(\"#F7F9FC\"));",
+                  "        getWindow().setNavigationBarColor(Color.parseColor(\"#ECEFF3\"));",
+                  "        WindowInsetsControllerCompat controller =",
+                  "            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());",
+                  "        if (controller != null) {",
+                  "            controller.setAppearanceLightStatusBars(true);",
+                  "            controller.setAppearanceLightNavigationBars(true);",
+                  "        }",
+                  "        View content = findViewById(android.R.id.content);",
+                  "        if (content != null) {",
+                  "            ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {",
+                  "                Insets bars = insets.getInsets(",
+                  "                    WindowInsetsCompat.Type.systemBars() |",
+                  "                    WindowInsetsCompat.Type.displayCutout()",
+                  "                );",
+                  "                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);",
+                  "                return WindowInsetsCompat.CONSUMED;",
+                  "            });",
+                  "            ViewCompat.requestApplyInsets(content);",
+                  "        }",
+                  "    }",
+                  "}",
+                  ""
+                ];
+                fs.writeFileSync(file, lines.join("\n"), "utf8");
+                console.log("Patched safe-area WindowInsets in", file);
+              }
+            ' "$MAIN_ACT"
+          fi
 
       - name: Bump versionCode/versionName and apply persistent signing to debug & release
         env:
@@ -125,16 +180,17 @@ jobs:
             gradle = gradle.replace(/versionCode\s+\d+/, "versionCode " + vc);
             gradle = gradle.replace(/versionName\s+"[^"]*"/, "versionName \"" + vn + "\"");
 
-            const signingBlock = `
-    signingConfigs {
-        persistent {
-            storeFile file("police-chief.keystore")
-            storePassword System.getenv("SIGN_STORE_PASS")
-            keyAlias System.getenv("SIGN_KEY_ALIAS")
-            keyPassword System.getenv("SIGN_KEY_PASS")
-        }
-    }
-`;
+            const signingBlock = [
+              "    signingConfigs {",
+              "        persistent {",
+              "            storeFile file(\"police-chief.keystore\")",
+              "            storePassword System.getenv(\"SIGN_STORE_PASS\")",
+              "            keyAlias System.getenv(\"SIGN_KEY_ALIAS\")",
+              "            keyPassword System.getenv(\"SIGN_KEY_PASS\")",
+              "        }",
+              "    }",
+              ""
+            ].join("\n");
             if (!gradle.includes("signingConfigs {")) {
               gradle = gradle.replace(/buildTypes\s*\{/, signingBlock + "\n    buildTypes {");
             }
@@ -193,15 +249,31 @@ jobs:
           path: android/app/build/outputs/apk/debug/PoliceChief-v${{ env.APK_VERSION }}.apk
           retention-days: 30
 
-      - name: Publish new versioned APK Release (Assets)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ env.APK_VERSION }}
-          target_commitish: ${{ github.sha }}
-          name: Police Chief Android APK v${{ env.APK_VERSION }}
-          body: |
-            Updated build **v${{ env.APK_VERSION }}** (`versionCode ${{ env.APK_VERSION_CODE }}`, commit `${{ github.sha }}`).
+      - name: Publish APK to GitHub Releases (Assets)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/PoliceChief-v${APK_VERSION}.apk"
+          TAG="v${APK_VERSION}"
+          TITLE="Police Chief Android APK v${APK_VERSION}"
+          NOTES="Updated build **v${APK_VERSION}** (\`versionCode ${APK_VERSION_CODE}\`, commit \`${GITHUB_SHA}\`). Download **\`PoliceChief-v${APK_VERSION}.apk\`** from **Assets** below. Signed with the persistent keystore for clean in-place updates."
 
-            Download **`PoliceChief-v${{ env.APK_VERSION }}.apk`** from **Assets** below. Signed with the persistent keystore for clean in-place updates.
-          files: android/app/build/outputs/apk/debug/PoliceChief-v${{ env.APK_VERSION }}.apk
-          make_latest: true
+          # Refresh rolling latest-apk release first (in case user bookmarked it)
+          gh release delete "latest-apk" --yes --cleanup-tag || true
+          gh release create "latest-apk" "$APK_PATH" \
+            --target "$GITHUB_SHA" \
+            --title "Latest APK ($TAG)" \
+            --notes "$NOTES" \
+            --latest=false
+
+          # Publish fresh versioned release and mark it Latest
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" "$APK_PATH" \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes "$NOTES" \
+            --latest
+
+          echo "Published releases successfully:"
+          gh release view "$TAG" --json tagName,name,assets --jq '{tagName, name, assets: [.assets[].name]}'
+
