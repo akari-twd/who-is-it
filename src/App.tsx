@@ -23,7 +23,7 @@ import { ClueCard } from './components/ClueCard';
 import { GameBoard } from './components/GameBoard';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { PoliceBadge } from './components/PoliceBadge';
-import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { TilePickerModal } from './components/TilePickerModal';
 import { VictoryModal } from './components/VictoryModal';
 import {
@@ -646,10 +646,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Sound + Install + Levels */}
+          {/* Sound + Levels */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <PWAInstallButton />
-
             <button
               type="button"
               onClick={() => setSoundEnabled((v) => !v)}
