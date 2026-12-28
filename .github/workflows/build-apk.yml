@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-android-apk
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -87,7 +91,10 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Build web app
+      - name: Build web app (fresh bundle, clears stale SW cache in APK)
+        env:
+          CAPACITOR_BUILD: "true"
+          VITE_APP_VERSION: "1.0.${{ github.run_number }}"
         run: npm run build
 
       - name: Add and sync Capacitor Android
@@ -100,7 +107,7 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           cp .android-keystore/police-chief.keystore android/app/police-chief.keystore
 
-      - name: Bump versionCode/versionName and apply consistent signing
+      - name: Bump versionCode/versionName and apply persistent signing to debug & release
         env:
           RUN_NUM: ${{ github.run_number }}
         run: |
@@ -108,9 +115,13 @@ jobs:
             const fs = require("fs");
             const file = "android/app/build.gradle";
             let gradle = fs.readFileSync(file, "utf8");
-            const vc = Math.max(1, parseInt(process.env.RUN_NUM || "1", 10));
-            const vn = "1.0." + vc;
+            const runNum = Math.max(1, parseInt(process.env.RUN_NUM || "1", 10));
+            const vc = 100 + runNum;
+            const vn = "1.0." + runNum;
 
+            if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+"[^"]*"/.test(gradle)) {
+              throw new Error("Could not find versionCode/versionName in " + file);
+            }
             gradle = gradle.replace(/versionCode\s+\d+/, "versionCode " + vc);
             gradle = gradle.replace(/versionName\s+"[^"]*"/, "versionName \"" + vn + "\"");
 
@@ -127,45 +138,70 @@ jobs:
             if (!gradle.includes("signingConfigs {")) {
               gradle = gradle.replace(/buildTypes\s*\{/, signingBlock + "\n    buildTypes {");
             }
-            if (gradle.includes("signingConfig signingConfigs.persistent")) {
-              // already applied
+
+            // Capacitor 7 does NOT generate a debug block inside buildTypes by default,
+            // so explicitly inject one to prevent ephemeral random debug key signing.
+            if (/buildTypes\s*\{[\s\S]*?\bdebug\s*\{/.test(gradle)) {
+              if (!/\bdebug\s*\{[^}]*signingConfig\s+signingConfigs\.persistent/.test(gradle)) {
+                gradle = gradle.replace(
+                  /\bdebug\s*\{/,
+                  "debug {\n            signingConfig signingConfigs.persistent"
+                );
+              }
             } else {
               gradle = gradle.replace(
-                /debug\s*\{/,
-                "debug {\n            signingConfig signingConfigs.persistent"
+                /buildTypes\s*\{/,
+                "buildTypes {\n        debug {\n            signingConfig signingConfigs.persistent\n        }"
               );
+            }
+
+            if (/\brelease\s*\{/.test(gradle) && !/\brelease\s*\{[^}]*signingConfig\s+signingConfigs\.persistent/.test(gradle)) {
               gradle = gradle.replace(
-                /release\s*\{/,
+                /\brelease\s*\{/,
                 "release {\n            signingConfig signingConfigs.persistent"
               );
+            }
+
+            if (!gradle.includes("signingConfig signingConfigs.persistent")) {
+              throw new Error("Failed to apply persistent signingConfig in " + file);
             }
 
             fs.writeFileSync(file, gradle, "utf8");
             console.log("Updated Android version:", vn, "(versionCode " + vc + ")");
           '
+          echo "APK_VERSION=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "APK_VERSION_CODE=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+          grep -nE "versionCode|versionName|signingConfig|debug \{|release \{" android/app/build.gradle
 
       - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/PoliceChief-debug.apk
+          ./gradlew clean assembleDebug --no-daemon
+          APK_OUT="app/build/outputs/apk/debug/PoliceChief-v${APK_VERSION}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK_OUT"
+          ls -lh "$APK_OUT"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f 2>/dev/null | sort | tail -n 1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_OUT" | head -n 6
+          fi
 
       - name: Upload APK artifact (Actions tab)
         uses: actions/upload-artifact@v4
         with:
-          name: police-chief-android-apk-v1.0.${{ github.run_number }}
-          path: android/app/build/outputs/apk/debug/PoliceChief-debug.apk
+          name: police-chief-android-apk-v${{ env.APK_VERSION }}
+          path: android/app/build/outputs/apk/debug/PoliceChief-v${{ env.APK_VERSION }}.apk
           retention-days: 30
 
-      - name: Publish APK to GitHub Releases (Assets)
+      - name: Publish new versioned APK Release (Assets)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest-apk
-          name: Police Chief Android APK (v1.0.${{ github.run_number }})
+          tag_name: v${{ env.APK_VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Police Chief Android APK v${{ env.APK_VERSION }}
           body: |
-            Latest auto-updated build **v1.0.${{ github.run_number }}** (`versionCode ${{ github.run_number }}`).
+            Updated build **v${{ env.APK_VERSION }}** (`versionCode ${{ env.APK_VERSION_CODE }}`, commit `${{ github.sha }}`).
 
-            Download **`PoliceChief-debug.apk`** from **Assets** below. It uses the same signing key and a higher version code each run so Android installs updates cleanly right over the previous version.
-          files: android/app/build/outputs/apk/debug/PoliceChief-debug.apk
+            Download **`PoliceChief-v${{ env.APK_VERSION }}.apk`** from **Assets** below. Signed with the persistent keystore for clean in-place updates.
+          files: android/app/build/outputs/apk/debug/PoliceChief-v${{ env.APK_VERSION }}.apk
           make_latest: true

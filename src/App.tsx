@@ -692,7 +692,7 @@ export default function App() {
       </header>
 
       {/* Main Mobile-First Workbench */}
-      <main className="flex-1 w-full max-w-[1220px] mx-auto px-2.5 sm:px-6 pt-2.5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:py-5">
+      <main className="flex-1 w-full max-w-[1220px] mx-auto overflow-x-clip touch-pan-y px-2.5 sm:px-6 pt-2.5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:py-5">
         {/* Mobile Case Title & Nav Strip (clean, compact, ZERO dropdowns) */}
         <div className="lg:hidden flex items-center justify-between gap-2 mb-2 px-0.5">
           <div className="min-w-0">

@@ -41,7 +41,7 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
           </button>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-4 text-sm text-[#222630] overflow-y-auto overscroll-contain">
+        <div className="p-4 sm:p-5 space-y-4 text-sm text-[#222630] overflow-y-auto overscroll-contain touch-pan-y">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-6 h-6 rounded-full bg-[#1D4480] text-white font-display font-bold text-xs flex items-center justify-center mt-0.5">

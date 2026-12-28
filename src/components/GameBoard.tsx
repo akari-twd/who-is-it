@@ -3,6 +3,7 @@ import { buildBoardIndex, getGridDims } from '../game/solver';
 import { CaseDef, CellCoord, FloorStyle, GamePhase, Placements, SuspectDef } from '../game/types';
 import { FurnitureSvg } from './FurnitureSvg';
 import { PolaroidToken } from './SuspectAvatar';
+import { useCanDrag } from '../hooks/useCanDrag';
 
 const FLOOR_CLASS: Record<FloorStyle, string> = {
   'wood-warm': 'floor-wood-warm',
@@ -68,6 +69,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   onDragStartSuspect,
   onAccuseSuspect,
 }) => {
+  const canDrag = useCanDrag();
   const { rows, cols } = getGridDims(caseDef);
   const maxDim = Math.max(rows, cols);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
@@ -145,7 +147,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   return (
-    <div className="relative w-full max-w-[560px] mx-auto select-none">
+    <div className="relative w-full max-w-[560px] mx-auto select-none touch-pan-y">
       {/* Subtle coordinate ruler along top & left for crisp logic reference */}
       {showCoords && (
         <div className="flex items-center pl-4 sm:pl-5 mb-0.5 sm:mb-1">
@@ -317,7 +319,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           </div>
 
           {/* LAYER 4: Interactive cells, X-marks, hover guides, and placed suspect Polaroids */}
-          <div className="absolute inset-0 grid z-20" style={gridTemplate}>
+          <div className="absolute inset-0 grid z-20 touch-pan-y" style={gridTemplate}>
             {Array.from({ length: rows * cols }, (_, idx) => {
               const r = Math.floor(idx / cols);
               const c = idx % cols;
@@ -464,14 +466,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   {/* Placed Suspect Polaroid Token */}
                   {occupant && (
                     <div
-                      draggable={phase === 'PLAYING'}
+                      draggable={canDrag && phase === 'PLAYING'}
                       onDragStart={(e) => {
-                        if (phase !== 'PLAYING') return;
+                        if (!canDrag || phase !== 'PLAYING') return;
                         e.dataTransfer.setData('text/plain', occupant.id);
                         e.dataTransfer.effectAllowed = 'move';
                         onDragStartSuspect(occupant.id);
                       }}
-                      className={`relative z-20 flex items-center justify-center w-full h-full animate-pop-in transition-transform duration-150 ${
+                      className={`relative z-20 flex items-center justify-center w-full h-full touch-pan-y animate-pop-in transition-transform duration-150 ${
                         phase === 'PLAYING' && selectedSuspectId === occupant.id
                           ? 'scale-105'
                           : canAccuseThis

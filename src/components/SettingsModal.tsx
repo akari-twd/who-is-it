@@ -125,7 +125,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 space-y-2.5">
+        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-3.5 space-y-2.5">
           <ToggleRow
             icon={<Volume2 className="w-4 h-4" />}
             title="Sound Effects"
@@ -216,7 +216,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-3.5 py-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-white border-t border-slate-200 shrink-0">
+        <div className="px-3.5 py-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-white border-t border-slate-200 shrink-0 space-y-1.5">
           <button
             type="button"
             onClick={() => {
@@ -227,6 +227,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           >
             Done
           </button>
+          <p className="text-center font-mono-num text-[10.5px] font-semibold text-slate-400">
+            Version {(import.meta as { env?: { VITE_APP_VERSION?: string } }).env?.VITE_APP_VERSION || 'Web'}
+          </p>
         </div>
       </div>
     </div>

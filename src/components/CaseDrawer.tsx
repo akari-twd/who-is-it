@@ -164,7 +164,7 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({
 
         {/* Body */}
         {drawerTab === 'levels' ? (
-          <div className="flex-1 overflow-y-auto overscroll-contain p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] grid grid-cols-1 gap-2">
+          <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] grid grid-cols-1 gap-2">
             {visibleLevels.map((item) => {
               const p = progress[item.id];
               const isActive = activeLevel === item.level || activeCaseId === item.id;
@@ -243,7 +243,7 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({
           </div>
         ) : (
           /* Custom Generator — 100% tap buttons, NO <select> dropdowns */
-          <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-5">
+          <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-4 pb-[calc(2rem+env(safe-area-inset-bottom))] space-y-5">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
                 Choose Place

@@ -218,7 +218,7 @@ export const TilePickerModal: React.FC<TilePickerModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 space-y-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-3.5 space-y-4">
           {/* Currently on this tile */}
           {occupant && (
             <div className="flex items-center justify-between gap-2 p-2.5 rounded-[10px] bg-white border-2 border-[#1D4480]">
@@ -334,7 +334,7 @@ export const TilePickerModal: React.FC<TilePickerModalProps> = ({
         </div>
 
         {/* Footer quick X toggle */}
-        <div className="px-3.5 py-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+        <div className="px-3.5 py-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
           {!occupant && (
             <button
               type="button"

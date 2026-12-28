@@ -3,14 +3,21 @@
 @layer base {
   html {
     background-color: #ECEFF3;
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #ECEFF3;
-    overflow-x: clip;
-    overscroll-behavior-y: contain;
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
     -webkit-tap-highlight-color: transparent;
     padding-bottom: env(safe-area-inset-bottom);
   }

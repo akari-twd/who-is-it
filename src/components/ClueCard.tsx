@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { SuspectLiveStatus } from '../game/solver';
 import { GamePhase, SuspectDef } from '../game/types';
 import { PolaroidToken } from './SuspectAvatar';
+import { useCanDrag } from '../hooks/useCanDrag';
 
 interface ClueCardProps {
   suspect: SuspectDef;
@@ -37,6 +38,7 @@ export const ClueCard: React.FC<ClueCardProps> = ({
   onRemoveFromBoard,
   onAccuse,
 }) => {
+  const canDrag = useCanDrag();
   const canAccuse = phase === 'ACCUSE' && !suspect.isVictim;
   const showIssue =
     phase === 'PLAYING' && (isError || (assistMode && liveStatus?.state === 'issue'));
@@ -45,7 +47,7 @@ export const ClueCard: React.FC<ClueCardProps> = ({
     <div
       role="button"
       tabIndex={0}
-      draggable={phase === 'PLAYING'}
+      draggable={canDrag && phase === 'PLAYING'}
       onMouseEnter={() => {
         if (phase === 'PLAYING') onHoverStart(suspect.id);
       }}
@@ -78,7 +80,7 @@ export const ClueCard: React.FC<ClueCardProps> = ({
         }
       }}
       style={{ backgroundColor: suspect.cardColor }}
-      className={`group relative flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-[10px] border-[2px] sm:border-[2.5px] tactile-card transition-all duration-150 select-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D4480] ${
+      className={`group relative flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-[10px] border-[2px] sm:border-[2.5px] tactile-card transition-all duration-150 select-none touch-pan-y text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D4480] ${
         phase === 'PLAYING' || canAccuse ? 'cursor-pointer active:translate-y-[1px]' : 'cursor-default'
       } ${
         showIssue
