@@ -85,7 +85,7 @@ const VENUES: VenueConfig[] = [
     bossTitles: ['Final Lap at Azure', 'Midnight Poolside Trap'],
     scenarios: [
       'A scream echoed across the lit swimming pool right before the deck lights flickered.',
-      'Ramon never finished his twilight swim—his glass shattered beside the loungers.',
+      '{victim} never finished a twilight swim—a glass shattered beside the loungers.',
     ],
     rooms: [
       { id: 'pool', name: 'Pool Deck', floor: 'pool', walkable: ['lounger'], blocking: ['umbrella', 'plant'] },
@@ -103,7 +103,7 @@ const VENUES: VenueConfig[] = [
     bossTitles: ['Night of the Poison Lily', 'Sunken Garden Lockdown'],
     scenarios: [
       'Among the blooming trees and stone fountains, someone slipped past the garden gate.',
-      'A torn petal trailed across the lawn where Ramon was last spotted walking.',
+      'A torn petal trailed across the lawn where {victim} was last spotted walking.',
     ],
     rooms: [
       { id: 'meadow', name: 'Rose Lawn', floor: 'grass', walkable: ['bench'], blocking: ['tree', 'fountain'] },
@@ -156,7 +156,7 @@ const VENUES: VenueConfig[] = [
     titles: ['Cabin 14 Clue', 'Open Sea Alibi', 'Lido Deck Storm', 'Starboard Secret', 'Anchor Drop Mystery'],
     bossTitles: ['Mutiny on the Lido Deck', 'Zero Signal at Sea'],
     scenarios: [
-      'Far from shore, the ship horn sounded twice—Ramon was found before midnight watch.',
+      'Far from shore, the ship horn sounded twice—{victim} was found before midnight watch.',
       'Salt spray soaked the teak promenade as passengers locked in their positions.',
     ],
     rooms: [
@@ -265,7 +265,7 @@ const VENUES: VenueConfig[] = [
     titles: ['Curtain Call', 'Spotlight Cue', 'Stage Left Clue', 'Backstage Pass', 'Balcony Whisper'],
     bossTitles: ['Final Act at the Opera', 'Blackout Before Encore'],
     scenarios: [
-      'When the crimson curtains parted for encore, Ramon never took his bow.',
+      'When the crimson curtains parted for encore, {victim} never took a final bow.',
       'Stagehands sealed every rehearsal room and dressing lounge within seconds.',
     ],
     hasRug: true,
@@ -844,22 +844,18 @@ function generateCaseWithSeed(
 
     const { positions, victimIdx } = placementData;
 
-    const chosenOthers = shuffle(SUSPECT_POOL, rand).slice(0, gridSize - 1);
-    const cast: CharacterPreset[] = [];
-    let otherCursor = 0;
-    for (let i = 0; i < gridSize; i++) {
-      if (i === victimIdx) cast.push(VICTIM_PRESET);
-      else cast.push(chosenOthers[otherCursor++]);
-    }
+    // Rotate victim AND killer across the entire 23-character cast (never always the same person)
+    const allChars: CharacterPreset[] = [...SUSPECT_POOL, VICTIM_PRESET];
+    const cast: CharacterPreset[] = shuffle(allChars, rand).slice(0, gridSize);
+    const victimName = cast[victimIdx].name;
 
     const roomsById = new Map(rooms.map((r) => [r.id, r]));
     const namesById = new Map(cast.map((c) => [c.id, c.name]));
 
     const title = isBoss ? pick(venue.bossTitles, rand) : pick(venue.titles, rand);
     const location = isBoss ? venue.bossLocation : venue.location;
-    const scenario = isBoss
-      ? `Boss Case · ${pick(venue.scenarios, rand)}`
-      : pick(venue.scenarios, rand);
+    const rawScenario = pick(venue.scenarios, rand).replace(/\{victim\}/g, victimName);
+    const scenario = isBoss ? `Boss Case · ${rawScenario}` : rawScenario;
 
     const caseDef: CaseDef = {
       id: isGenerated ? `gen-${caseNumber}-${seed}` : `level-${String(caseNumber).padStart(3, '0')}`,
@@ -1092,19 +1088,19 @@ function generateCaseWithSeed(
     killerIdx: 1,
   };
   const { positions, victimIdx } = fallbackPlacement;
-  const chosenOthers = shuffle(SUSPECT_POOL, fallbackRand).slice(0, gridSize - 1);
-  const cast: CharacterPreset[] = [];
-  let oc = 0;
-  for (let i = 0; i < gridSize; i++) cast.push(i === victimIdx ? VICTIM_PRESET : chosenOthers[oc++]);
+  const allChars: CharacterPreset[] = [...SUSPECT_POOL, VICTIM_PRESET];
+  const cast: CharacterPreset[] = shuffle(allChars, fallbackRand).slice(0, gridSize);
+  const victimName = cast[victimIdx].name;
   const roomsById = new Map(rooms.map((r) => [r.id, r]));
   const namesById = new Map(cast.map((c) => [c.id, c.name]));
+  const rawFallbackScenario = venue.scenarios[0].replace(/\{victim\}/g, victimName);
 
   const fallbackCase: CaseDef = {
     id: isGenerated ? `gen-${caseNumber}-${seed}` : `level-${String(caseNumber).padStart(3, '0')}`,
     number: caseNumber,
     title: isBoss ? venue.bossTitles[0] : venue.titles[0],
     location: isBoss ? venue.bossLocation : venue.location,
-    scenario: isBoss ? `Boss Case · ${venue.scenarios[0]}` : venue.scenarios[0],
+    scenario: isBoss ? `Boss Case · ${rawFallbackScenario}` : rawFallbackScenario,
     difficulty,
     isBoss,
     gridSize,

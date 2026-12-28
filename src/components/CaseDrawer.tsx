@@ -164,7 +164,7 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({
 
         {/* Body */}
         {drawerTab === 'levels' ? (
-          <div className="flex-1 overflow-y-auto overscroll-contain p-3 grid grid-cols-1 gap-2">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-3 pb-[calc(2rem+env(safe-area-inset-bottom))] grid grid-cols-1 gap-2">
             {visibleLevels.map((item) => {
               const p = progress[item.id];
               const isActive = activeLevel === item.level || activeCaseId === item.id;

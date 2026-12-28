@@ -38,6 +38,7 @@ interface GameBoardProps {
   murdererId: string | null;
   assistMode: boolean;
   activeAssistSuspectId: string | null;
+  showCoords?: boolean;
   onCellClick: (row: number, col: number) => void;
   onCellRightClick: (row: number, col: number) => void;
   onDropSuspect: (suspectId: string, row: number, col: number) => void;
@@ -60,6 +61,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   murdererId,
   assistMode,
   activeAssistSuspectId,
+  showCoords = true,
   onCellClick,
   onCellRightClick,
   onDropSuspect,
@@ -145,52 +147,56 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   return (
     <div className="relative w-full max-w-[560px] mx-auto select-none">
       {/* Subtle coordinate ruler along top & left for crisp logic reference */}
-      <div className="flex items-center pl-4 sm:pl-5 mb-0.5 sm:mb-1">
-        <div className="grid w-full text-center" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-          {Array.from({ length: cols }, (_, c) => {
-            const taken = isShowingAssist && takenColsByOthers.has(c);
-            return (
-              <span
-                key={c}
-                className={`font-mono-num text-[9.5px] sm:text-[11px] font-semibold transition-colors ${
-                  taken
-                    ? 'text-slate-300 line-through'
-                    : hoverCell?.col === c
-                      ? 'text-[#181B20]'
-                      : 'text-slate-400'
-                }`}
-              >
-                {c + 1}
-              </span>
-            );
-          })}
+      {showCoords && (
+        <div className="flex items-center pl-4 sm:pl-5 mb-0.5 sm:mb-1">
+          <div className="grid w-full text-center" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+            {Array.from({ length: cols }, (_, c) => {
+              const taken = isShowingAssist && takenColsByOthers.has(c);
+              return (
+                <span
+                  key={c}
+                  className={`font-mono-num text-[9.5px] sm:text-[11px] font-semibold transition-colors ${
+                    taken
+                      ? 'text-slate-300 line-through'
+                      : hoverCell?.col === c
+                        ? 'text-[#181B20]'
+                        : 'text-slate-400'
+                  }`}
+                >
+                  {c + 1}
+                </span>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex items-stretch">
         {/* Left row numbers */}
-        <div
-          className="grid w-4 sm:w-5 pr-1 sm:pr-1.5 items-center text-right"
-          style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
-        >
-          {Array.from({ length: rows }, (_, r) => {
-            const taken = isShowingAssist && takenRowsByOthers.has(r);
-            return (
-              <span
-                key={r}
-                className={`font-mono-num text-[9.5px] sm:text-[11px] font-semibold transition-colors ${
-                  taken
-                    ? 'text-slate-300 line-through'
-                    : hoverCell?.row === r
-                      ? 'text-[#181B20]'
-                      : 'text-slate-400'
-                }`}
-              >
-                {r + 1}
-              </span>
-            );
-          })}
-        </div>
+        {showCoords && (
+          <div
+            className="grid w-4 sm:w-5 pr-1 sm:pr-1.5 items-center text-right"
+            style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+          >
+            {Array.from({ length: rows }, (_, r) => {
+              const taken = isShowingAssist && takenRowsByOthers.has(r);
+              return (
+                <span
+                  key={r}
+                  className={`font-mono-num text-[9.5px] sm:text-[11px] font-semibold transition-colors ${
+                    taken
+                      ? 'text-slate-300 line-through'
+                      : hoverCell?.row === r
+                        ? 'text-[#181B20]'
+                        : 'text-slate-400'
+                  }`}
+                >
+                  {r + 1}
+                </span>
+              );
+            })}
+          </div>
+        )}
 
         {/* Main architectural floorplan frame (true square cells even on 6×7 or 6×8!) */}
         <div

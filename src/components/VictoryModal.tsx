@@ -31,7 +31,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
   type,
   caseDef,
   murderer,
-  victimName = 'Ramon',
+  victimName = 'the victim',
   victimRoomName,
   elapsedSec,
   mistakesUsed,

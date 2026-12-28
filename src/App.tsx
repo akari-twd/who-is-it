@@ -11,11 +11,10 @@ import {
   Lightbulb,
   MousePointer2,
   RotateCcw,
+  Settings,
   ShieldAlert,
   Shuffle,
   Undo2,
-  Volume2,
-  VolumeX,
   X as XIcon,
 } from 'lucide-react';
 import { CaseDrawer } from './components/CaseDrawer';
@@ -24,6 +23,7 @@ import { GameBoard } from './components/GameBoard';
 import { HowToPlayModal } from './components/HowToPlayModal';
 import { PoliceBadge } from './components/PoliceBadge';
 import { OfflineIndicator } from './components/PWAInstallButton';
+import { SettingsModal } from './components/SettingsModal';
 import { TilePickerModal } from './components/TilePickerModal';
 import { VictoryModal } from './components/VictoryModal';
 import {
@@ -49,6 +49,7 @@ import { CaseDef, CaseProgress, CellCoord, GamePhase, Placements } from './game/
 const STORAGE_PROGRESS_KEY = 'police_chief_progress_v2';
 const STORAGE_SOUND_KEY = 'police_chief_sound_v1';
 const STORAGE_ASSIST_KEY = 'police_chief_assist_v1';
+const STORAGE_COORDS_KEY = 'police_chief_coords_v1';
 const STORAGE_LEVEL_KEY = 'police_chief_level_v2';
 const MAX_STRIKES = 3;
 
@@ -113,8 +114,17 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [pickerCell, setPickerCell] = useState<CellCoord | null>(null);
   const [hoveredSuspectId, setHoveredSuspectId] = useState<string | null>(null);
+  const [showCoords, setShowCoords] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_COORDS_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [assistMode, setAssistMode] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_ASSIST_KEY);
@@ -145,7 +155,7 @@ export default function App() {
   );
 
   const victimName = useMemo(
-    () => activeCase.suspects.find((s) => s.isVictim)?.name ?? 'Ramon',
+    () => activeCase.suspects.find((s) => s.isVictim)?.name ?? 'the victim',
     [activeCase]
   );
 
@@ -166,6 +176,14 @@ export default function App() {
       // ignore storage errors
     }
   }, [assistMode]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_COORDS_KEY, String(showCoords));
+    } catch {
+      // ignore storage errors
+    }
+  }, [showCoords]);
 
   useEffect(() => {
     sound.enabled = soundEnabled;
@@ -566,6 +584,7 @@ export default function App() {
         setDrawerOpen(false);
         setModalOpen(false);
         setHelpOpen(false);
+        setSettingsOpen(false);
       } else if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
         if (phase === 'PLAYING') {
           e.preventDefault();
@@ -608,7 +627,7 @@ export default function App() {
   const solvedTotal = CAMPAIGN_SUMMARIES.filter((c) => progress[c.id]?.solved).length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#ECEFF3] text-[#1A1D24] overscroll-none">
+    <div className="min-h-[100dvh] flex flex-col bg-[#ECEFF3] text-[#1A1D24]">
       {/* Compact Single-Row Header (fits cleanly on 360px phones) */}
       <header className="sticky top-0 z-30 bg-[#F7F9FC]/95 backdrop-blur-sm border-b-2 border-[#181B20]/12">
         <div className="max-w-[1220px] mx-auto px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2">
@@ -646,15 +665,16 @@ export default function App() {
             </div>
           </div>
 
-          {/* Sound + Levels */}
+          {/* Settings + Levels */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setSoundEnabled((v) => !v)}
-              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Open settings"
+              title="Settings"
               className="w-9 h-9 rounded-[9px] bg-white hover:bg-slate-100 border-2 border-[#232730] flex items-center justify-center text-[#1D222B] transition-colors shrink-0"
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+              <Settings className="w-4 h-4" />
             </button>
 
             <button
@@ -672,7 +692,7 @@ export default function App() {
       </header>
 
       {/* Main Mobile-First Workbench */}
-      <main className="flex-1 w-full max-w-[1220px] mx-auto px-2.5 sm:px-6 pt-2.5 pb-6 sm:py-5">
+      <main className="flex-1 w-full max-w-[1220px] mx-auto px-2.5 sm:px-6 pt-2.5 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:py-5">
         {/* Mobile Case Title & Nav Strip (clean, compact, ZERO dropdowns) */}
         <div className="lg:hidden flex items-center justify-between gap-2 mb-2 px-0.5">
           <div className="min-w-0">
@@ -755,6 +775,7 @@ export default function App() {
               murdererId={murdererId}
               assistMode={assistMode}
               activeAssistSuspectId={activeAssistSuspectId}
+              showCoords={showCoords}
               onCellClick={handleCellClick}
               onCellRightClick={toggleXMark}
               onDropSuspect={placeSuspectAt}
@@ -1077,6 +1098,31 @@ export default function App() {
         onRemoveSuspect={removeSuspectFromBoard}
         onToggleX={toggleXMark}
         onClose={() => setPickerCell(null)}
+      />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        open={settingsOpen}
+        soundEnabled={soundEnabled}
+        assistMode={assistMode}
+        showCoords={showCoords}
+        solvedCount={solvedTotal}
+        totalLevels={TOTAL_CAMPAIGN_LEVELS}
+        onToggleSound={() => setSoundEnabled((v) => !v)}
+        onToggleAssist={() => setAssistMode((v) => !v)}
+        onToggleCoords={() => setShowCoords((v) => !v)}
+        onOpenHelp={() => setHelpOpen(true)}
+        onResetBoard={resetCaseState}
+        onResetAllProgress={() => {
+          setProgress({});
+          try {
+            localStorage.removeItem(STORAGE_PROGRESS_KEY);
+          } catch {
+            // ignore storage errors
+          }
+          setFeedback({ tone: 'info', text: 'Saved progress cleared.' });
+        }}
+        onClose={() => setSettingsOpen(false)}
       />
 
       {/* Offline PWA Notice */}

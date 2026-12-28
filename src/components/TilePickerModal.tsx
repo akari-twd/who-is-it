@@ -196,7 +196,7 @@ export const TilePickerModal: React.FC<TilePickerModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-[440px] max-h-[82vh] flex flex-col bg-[#F7F9FC] rounded-t-[16px] sm:rounded-[14px] border-t-[3px] sm:border-[3px] border-[#181B20] tactile-board overflow-hidden animate-pop-in"
+        className="w-full sm:max-w-[440px] max-h-[85dvh] flex flex-col bg-[#F7F9FC] rounded-t-[16px] sm:rounded-[14px] border-t-[3px] sm:border-[3px] border-[#181B20] tactile-board overflow-hidden animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

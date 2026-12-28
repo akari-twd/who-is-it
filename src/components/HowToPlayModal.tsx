@@ -10,7 +10,7 @@ interface HowToPlayModalProps {
 
 export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
   open,
-  victimName = 'Ramon',
+  victimName = 'the victim',
   onClose,
 }) => {
   if (!open) return null;
