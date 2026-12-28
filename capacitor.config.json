@@ -1,0 +1,13 @@
+{
+  "appId": "com.policechief.murdergrid",
+  "appName": "Police Chief",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

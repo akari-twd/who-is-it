@@ -1,0 +1,8 @@
+{
+  "name": "Police Chief: Murder Grid",
+  "description": "A detective floorplan logic puzzle game where you deduce where every suspect was standing to uncover who was alone with the victim.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+@layer base {
+  html, body {
+    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #ECEFF3;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Tactile board & card shadows matching illustrated detective tabletop style */
+.tactile-card {
+  box-shadow: 0 3px 0 rgba(24, 27, 32, 0.16);
+}
+
+.tactile-board {
+  box-shadow: 6px 6px 0 rgba(24, 27, 32, 0.14);
+}
+
+.polaroid-shadow {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28), 0 1px 0 rgba(15, 23, 42, 0.16);
+}
+
+/* Room floor patterns */
+.floor-wood-warm {
+  background-color: #EEDBB5;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(166, 128, 70, 0.18) 0px,
+      rgba(166, 128, 70, 0.18) 1px,
+      transparent 1px,
+      transparent 20px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(166, 128, 70, 0.11) 0px,
+      rgba(166, 128, 70, 0.11) 1px,
+      transparent 1px,
+      transparent 40px
+    );
+}
+
+.floor-tile-kitchen {
+  background-color: #EBF4FC;
+  background-image:
+    linear-gradient(45deg, #CDE1F4 25%, transparent 25%),
+    linear-gradient(-45deg, #CDE1F4 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #CDE1F4 75%),
+    linear-gradient(-45deg, transparent 75%, #CDE1F4 75%);
+  background-size: 36px 36px;
+  background-position: 0 0, 0 18px, 18px -18px, -18px 0;
+}
+
+.floor-concrete {
+  background-color: #848D98;
+  background-image:
+    radial-gradient(rgba(30, 36, 44, 0.18) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px, 19px 19px;
+  background-position: 0 0, 9px 12px;
+}
+
+.floor-wood-cool {
+  background-color: #8BA3BD;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(45, 65, 92, 0.2) 0px,
+      rgba(45, 65, 92, 0.2) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(45, 65, 92, 0.12) 0px,
+      rgba(45, 65, 92, 0.12) 1px,
+      transparent 1px,
+      transparent 38px
+    );
+}
+
+.floor-parquet {
+  background-color: #E2C5A5;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(130, 82, 42, 0.12) 0px,
+      rgba(130, 82, 42, 0.12) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(130, 82, 42, 0.08) 0px,
+      rgba(130, 82, 42, 0.08) 2px,
+      transparent 2px,
+      transparent 14px
+    );
+}
+
+.floor-sage {
+  background-color: #C7DAC9;
+  background-image:
+    radial-gradient(rgba(52, 84, 58, 0.12) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.floor-stone {
+  background-color: #C6C9CE;
+  background-image:
+    linear-gradient(rgba(55, 65, 81, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(55, 65, 81, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.floor-walnut {
+  background-color: #C5A68A;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(82, 52, 28, 0.16) 0px,
+      rgba(82, 52, 28, 0.16) 1px,
+      transparent 1px,
+      transparent 18px
+    );
+}
+
+.floor-marble {
+  background-color: #F0EFEA;
+  background-image:
+    linear-gradient(125deg, rgba(160, 165, 175, 0.16) 0%, transparent 45%, rgba(155, 160, 170, 0.12) 60%, transparent 100%),
+    linear-gradient(rgba(120, 125, 135, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 125, 135, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 34px 34px, 34px 34px;
+}
+
+.floor-deck {
+  background-color: #D2A87A;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(92, 55, 22, 0.22) 0px,
+      rgba(92, 55, 22, 0.22) 1.5px,
+      transparent 1.5px,
+      transparent 14px
+    );
+}
+
+.floor-carpet-crimson {
+  background-color: #A95C63;
+  background-image:
+    radial-gradient(rgba(255, 235, 220, 0.14) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(70, 20, 26, 0.14) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+.floor-clinic {
+  background-color: #E2F1F3;
+  background-image:
+    linear-gradient(rgba(68, 128, 140, 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(68, 128, 140, 0.15) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.floor-pool {
+  background-color: #54BEE4;
+  background-image:
+    radial-gradient(ellipse at 30% 35%, rgba(255, 255, 255, 0.34) 0%, transparent 45%),
+    radial-gradient(ellipse at 75% 70%, rgba(210, 246, 255, 0.28) 0%, transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+}
+
+.floor-grass {
+  background-color: #93C97B;
+  background-image:
+    radial-gradient(rgba(52, 108, 42, 0.2) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(204, 242, 152, 0.32) 1.5px, transparent 1.5px);
+  background-size: 22px 22px, 17px 17px;
+  background-position: 0 0, 9px 11px;
+}
+
+.floor-sand {
+  background-color: #F2DBAE;
+  background-image:
+    radial-gradient(rgba(186, 148, 86, 0.22) 1.2px, transparent 1.2px),
+    radial-gradient(rgba(255, 248, 224, 0.35) 1.2px, transparent 1.2px);
+  background-size: 16px 16px, 21px 21px;
+  background-position: 0 0, 8px 6px;
+}
+
+.floor-terracotta {
+  background-color: #D89879;
+  background-image:
+    linear-gradient(rgba(116, 56, 36, 0.2) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(116, 56, 36, 0.2) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+
+.room-label-stroke {
+  text-shadow:
+    -1.5px -1.5px 0 #14171D,
+     1.5px -1.5px 0 #14171D,
+    -1.5px  1.5px 0 #14171D,
+     1.5px  1.5px 0 #14171D,
+     0px    2px   3px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shake 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.86); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop-in {
+  animation: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake,
+  .animate-pop-in {
+    animation: none;
+  }
+}
